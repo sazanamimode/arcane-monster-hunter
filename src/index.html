@@ -19,8 +19,8 @@ const FOX_SPRITES={
   idleAlt:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[768,0,768,702]},
   slot:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[0,702,768,702],flip:true},
   attack:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[768,702,768,702]},
-  heal:{src:'/public/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[0,351,768,351]},
-  defeat:{src:'/public/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[768,351,768,351]}
+  heal:{src:'/public/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[0,351,384,351]},
+  defeat:{src:'/public/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[384,351,384,351]}
  },
  evolved:{
   idle:{src:'/public/file_0000000009009211ab41ac50ea93da4e.png',cell:[0,0,768,768]},
@@ -46,7 +46,7 @@ function extractFoxSprite(img,spec){
  const sc=src.getContext('2d',{willReadFrequently:true});
  sc.drawImage(img,sx,sy,sw,sh,0,0,src.width,src.height);
  const frame=sc.getImageData(0,0,src.width,src.height),p=frame.data,w=src.width,h=src.height;
- if(img.src.includes('file_000000003be492099c50c7d304e395f1')||img.src.includes('file_00000000fa2891f8b47958660e7fbbeb')){
+ if(img.src.includes('file_000000003be492099c50c7d304e395f1')||img.src.includes('file_00000000fa2891f8b47958660e7fbbeb')||img.src.includes('file_0000000009009211ab41ac50ea93da4e')){
   const seen=new Uint8Array(w*h),stack=new Int32Array(w*h);let top=0;
   const isBg=i=>{const r=p[i*4],g=p[i*4+1],b=p[i*4+2];return r>238&&g>238&&b>238&&Math.max(r,g,b)-Math.min(r,g,b)<20};
   const add=i=>{if(!seen[i]&&isBg(i)){seen[i]=1;stack[top++]=i}};
