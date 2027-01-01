@@ -13,38 +13,62 @@ const ENEMY_DATA={
 const ENEMY_SPRITES=[[18,31,42,13,8],[27,34,35,43,44,47],[12,37,40,49],[5,6,11,14,23,48],[7,21,22,32,36,42]];
 function begin(boss,forcedElite=false){mode='battle';if(hasAbility('regen'))hp=Math.min(maxHp,hp+5);let elite=!boss&&(forcedElite||Math.random()<.18);currentElite=elite;let f=F[area],n=boss?(fl>=4?2:1):Math.min(3,1+Math.floor((fl-1)/2));enemies=[];for(let i=0;i<n;i++){let m=(boss?f[4]:f[3]+(Math.random()*25|0))*(1+(fl-1)*.16)*(n>1?.78:1)*(elite?1.75:1);m=Math.round(m);let picks=ENEMY_SPRITES[area],spriteIndex=boss?[42,27,37,23,36][area]:elite?picks[(i+2)%picks.length]:picks[(i*2+(Math.random()*picks.length|0))%picks.length],data=ENEMY_DATA[spriteIndex]||['名もなき魔物','👾'],baseName=data[0];enemies.push({spriteIndex,elite,boss,name:boss?(n>1?baseName+'の守護者'+(i+1):baseName+'の主'):elite?'強敵・'+baseName:baseName,emoji:data[1],hp:m,max:m,dmg:Math.round((5+fl*2+(boss?4:0))*(elite?1.5:1))})}countdown=elite?1+(Math.random()*2|0):2+(Math.random()*2|0);balls=[];$('bt').textContent=boss?'FLOOR BOSS':elite?'ELITE BATTLE':'BATTLE';$('msg').textContent=boss?'⚠ '+enemies.map(e=>e.name).join('、')+'が現れた！':elite?'⚠ '+enemies.map(e=>e.name).join('、')+'が現れた！ 強敵だ！':enemies.map(e=>e.name).join('、')+'が現れた！';syncBattle();draw();screen('battle')}
 function alive(){return enemies.filter(e=>e.hp>0)}
-function paintFoxFrame(canvas,frame){
- if(!canvas)return;
- const img=window.foxAtlasFixed||(window.foxAtlasFixed=new Image());
- if(!img.src){
-  img.onload=()=>document.querySelectorAll('#allySprite,#gameoverFox').forEach(el=>paintFoxFrame(el,el===document.getElementById('gameoverFox')?6:(window.allyPoseFrame??window.foxFrame??0)));
-  img.onerror=()=>{document.querySelectorAll('#allySprite,#gameoverFox').forEach(el=>el.dataset.assetError='true')};
-  img.src='https://arcane-monster-hunter-34v9zpybt-sazanami2.vercel.app/fox-atlas.webp';
+const FOX_SPRITES={
+ pre:{
+  idle:{src:'/file_000000003be492099c50c7d304e395f1.png',cell:[0,0,768,702]},
+  idleAlt:{src:'/file_000000003be492099c50c7d304e395f1.png',cell:[768,0,768,702]},
+  slot:{src:'/file_000000003be492099c50c7d304e395f1.png',cell:[0,702,768,702],flip:true},
+  attack:{src:'/file_000000003be492099c50c7d304e395f1.png',cell:[768,702,768,702]},
+  heal:{src:'/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[0,351,768,351]},
+  defeat:{src:'/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[768,351,768,351]}
+ },
+ evolved:{
+  idle:{src:'/file_0000000009009211ab41ac50ea93da4e.png',cell:[0,0,768,768]},
+  idleAlt:{src:'/file_0000000009009211ab41ac50ea93da4e.png',cell:[768,0,768,768]},
+  attack:{src:'/file_00000000f244920bb3e3190b013f969b.png',cell:[0,0,656,599.5]},
+  slot:{src:'/file_00000000f244920bb3e3190b013f969b.png',cell:[656,599.5,656,599.5],flip:true},
+  heal:{src:'/file_00000000f244920bb3e3190b013f969b.png',cell:[0,599.5,656,599.5]},
+  defeat:{src:'/file_00000000f244920bb3e3190b013f969b.png',cell:[656,0,656,599.5],flip:true}
  }
- if(!img.complete||!img.naturalWidth)return;
- drawFoxAtlasFrame(canvas,frame);
+};
+window.foxEvolved=window.foxEvolved||false;
+const foxImageCache={};
+function foxImage(src){
+ if(!foxImageCache[src]){const im=new Image();im.src=src;foxImageCache[src]=im;im.onload=()=>{document.querySelectorAll('#allySprite,#gameoverFox').forEach(el=>drawFoxPose(el,el.dataset.foxPose||'idle',el.dataset.foxAlt==='1'))}}
+ return foxImageCache[src];
 }
-function drawFoxAtlasFrame(canvas,frame){
+function drawFoxPose(canvas,pose='idle',alt=false){
  if(!canvas)return;
- const img=window.foxAtlasFixed;
- if(!img||!img.complete||!img.naturalWidth)return;
+ const form=window.foxEvolved?'evolved':'pre';
+ let key=pose;
+ if(pose==='miss'||!FOX_SPRITES[form][key])key='idle';
+ if(key==='idle'&&alt)key='idleAlt';
+ const spec=FOX_SPRITES[form][key],img=foxImage(spec.src);
+ canvas.dataset.foxPose=pose;canvas.dataset.foxAlt=alt?'1':'0';
+ if(!img.complete||!img.naturalWidth)return;
  const c=canvas.getContext('2d');if(!c)return;
- const f=Math.max(0,Math.min(7,Number(frame)||0));
- const cw=img.naturalWidth/4,ch=img.naturalHeight/2;
+ const [sx,sy,sw,sh]=spec.cell;
  c.clearRect(0,0,canvas.width,canvas.height);
- c.fillStyle='#f8f5ed';c.fillRect(0,0,canvas.width,canvas.height);
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- c.drawImage(img,(f%4)*cw,Math.floor(f/4)*ch,cw,ch,0,0,canvas.width,canvas.height);
+ const pad=10,scale=Math.min((canvas.width-pad*2)/sw,(canvas.height-pad*2)/sh);
+ const dw=sw*scale,dh=sh*scale,dx=(canvas.width-dw)/2,dy=(canvas.height-dh)/2;
+ c.save();if(spec.flip){c.translate(canvas.width,0);c.scale(-1,1)}
+ c.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);c.restore();
+}
+function paintFoxFrame(canvas,frame){
+ const pose=frame===6?'defeat':frame===7?'idle':frame===3?'attack':frame===4?'heal':frame===2?'slot':'idle';
+ drawFoxPose(canvas,pose);
 }
 function drawAlly(){
  let im=$('allySprite');if(!im)return;
  if(im.tagName!=='CANVAS'){const c=document.createElement('canvas');c.id='allySprite';c.className=im.className;c.width=384;c.height=384;im.replaceWith(c);im=c}
- if(window.allyPose&&window.allyPose!=='idle'){paintFoxFrame(im,window.allyPoseFrame??2);return}
+ if(window.allyPose&&window.allyPose!=='idle'){drawFoxPose(im,window.allyPose);return}
  const now=Date.now();if(!window.allyIdleAt)window.allyIdleAt=now;
- paintFoxFrame(im,Math.floor((now-window.allyIdleAt)/850)%2);
+ drawFoxPose(im,'idle',Math.floor((now-window.allyIdleAt)/850)%2===1);
  if(!window.allyIdleTimer)window.allyIdleTimer=setInterval(()=>{if(!window.allyPose||window.allyPose==='idle')drawAlly()},850);
 }
-function setAllyPose(p,d=650){window.allyPose=p;window.allyPoseFrame=p==='slot'?2:p==='attack'?3:p==='heal'?4:p==='miss'?5:0;drawAlly();if(window.allyPoseTimer)clearTimeout(window.allyPoseTimer);if(p!=='idle')window.allyPoseTimer=setTimeout(()=>{if(window.allyPose===p){window.allyPose='idle';window.allyIdleAt=Date.now();drawAlly()}},d)}function syncBattle(){$('enemyList').innerHTML=enemies.map(e=>'<div class="enemy-card '+(e.hp<=0?'dead':'')+'"><div class="enemy-portrait"><img class="enemy-sprite" src="https://rpgdot3319.g1.xrea.com/muz/mon1/mon_'+String(e.spriteIndex+1).padStart(3,'0')+'.bmp" alt="" style="transform:scale('+(e.boss?1.35:e.elite?1.15:1)+')"></div><div class="enemy-data"><div class="enemy-head"><b>'+e.name+(e.hp<=0?'（撃破）':'')+'</b><span>'+Math.max(0,e.hp)+' / '+e.max+'</span></div><div class="hp"><i style="width:'+Math.max(0,e.hp/e.max*100)+'%"></i></div></div></div>').join('');drawAlly();requestAnimationFrame(()=>drawAlly());updatePlayerStatus();$('threat').textContent='敵の攻撃まで：あと '+countdown+' 発';$('threat').classList.toggle('warn',countdown<=1)}
+function setAllyPose(p,d=650){window.allyPose=p;window.allyPoseFrame=p;drawAlly();if(window.allyPoseTimer)clearTimeout(window.allyPoseTimer);if(p!=='idle')window.allyPoseTimer=setTimeout(()=>{if(window.allyPose===p){window.allyPose='idle';window.allyIdleAt=Date.now();drawAlly()}},d)}
+function syncBattle(){$('enemyList').innerHTML=enemies.map(e=>'<div class="enemy-card '+(e.hp<=0?'dead':'')+'"><div class="enemy-portrait"><img class="enemy-sprite" src="https://rpgdot3319.g1.xrea.com/muz/mon1/mon_'+String(e.spriteIndex+1).padStart(3,'0')+'.bmp" alt="" style="transform:scale('+(e.boss?1.35:e.elite?1.15:1)+')"></div><div class="enemy-data"><div class="enemy-head"><b>'+e.name+(e.hp<=0?'（撃破）':'')+'</b><span>'+Math.max(0,e.hp)+' / '+e.max+'</span></div><div class="hp"><i style="width:'+Math.max(0,e.hp/e.max*100)+'%"></i></div></div></div>').join('');drawAlly();requestAnimationFrame(()=>drawAlly());updatePlayerStatus();$('threat').textContent='敵の攻撃まで：あと '+countdown+' 発';$('threat').classList.toggle('warn',countdown<=1)}
 function hit(d){let e=alive()[0];if(e){let before=e.hp;e.hp=Math.max(0,e.hp-d);if(before>0&&e.hp===0){gainXP(18+fl*5);if(hasAbility('kill'))hp=Math.min(maxHp,hp+3)}}syncBattle()}
 function counter(){if(mode!=='battle'||!alive().length)return;if(countdown<=0){let foes=alive(),e=foes[Math.random()*foes.length|0],d=Math.max(1,e.dmg+(foes.length-1)*2-(hasAbility('guard')?2:0)-(hasAbility('lowguard')&&hp<=maxHp/2?3:0));$('msg').textContent=e.name+'の反撃！ '+d+' ダメージ';hp=Math.max(0,hp-d);window.allyHurt=true;setTimeout(()=>window.allyHurt=false,420);countdown=2+(Math.random()*2|0);syncBattle();if(hp<=0){gameover();return}}else syncBattle();if(stock<=0)gameover()}
 function draw(){ctx.clearRect(0,0,480,650);ctx.fillStyle='#101c35';ctx.fillRect(0,0,480,650);pegs.forEach(p=>{ctx.fillStyle='#d9c18a';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()});[['ATTACK',82,'#9e4258',124],['MISS',158,'#303d59',28],['SLOT',224,'#8c6a36',104],['MISS',290,'#303d59',28],['HEAL',351,'#32766d',94],['EXIT',428,'#354b68',60]].forEach(([s,x,c,w])=>{ctx.fillStyle=c;ctx.fillRect(x-w/2,575,w,48);ctx.fillStyle='white';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(s,x,604)});balls.forEach(b=>{ctx.fillStyle='#ffe69a';ctx.shadowColor='#ffe69a';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(b.x,b.y,8,0,7);ctx.fill();ctx.shadowBlur=0})}
