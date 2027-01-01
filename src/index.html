@@ -50,10 +50,22 @@ function drawFoxPose(canvas,pose='idle',alt=false){
  const [sx,sy,sw,sh]=spec.cell;
  c.clearRect(0,0,canvas.width,canvas.height);
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- const pad=10,scale=Math.min((canvas.width-pad*2)/sw,(canvas.height-pad*2)/sh);
- const dw=sw*scale,dh=sh*scale,dx=(canvas.width-dw)/2,dy=(canvas.height-dh)/2;
+ // 差分ごとの余白を除いて可視部分を検出し、共通の足元基準で描画する
+ const trim=document.createElement('canvas');trim.width=Math.ceil(sw);trim.height=Math.ceil(sh);
+ const tc=trim.getContext('2d',{willReadFrequently:true});
+ tc.clearRect(0,0,trim.width,trim.height);tc.drawImage(img,sx,sy,sw,sh,0,0,trim.width,trim.height);
+ const pixels=tc.getImageData(0,0,trim.width,trim.height).data;
+ let minX=trim.width,minY=trim.height,maxX=-1,maxY=-1;
+ for(let y=0;y<trim.height;y++)for(let x=0;x<trim.width;x++){
+  if(pixels[(y*trim.width+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
+ }
+ if(maxX<minX||maxY<minY){minX=0;minY=0;maxX=trim.width-1;maxY=trim.height-1}
+ const bw=maxX-minX+1,bh=maxY-minY+1;
+ const targetH=canvas.height*.88,targetW=canvas.width*.90;
+ const scale=Math.min(targetH/bh,targetW/bw);
+ const dw=bw*scale,dh=bh*scale,dx=(canvas.width-dw)/2,dy=canvas.height-dh-canvas.height*.045;
  c.save();if(spec.flip){c.translate(canvas.width,0);c.scale(-1,1)}
- c.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);c.restore();
+ c.drawImage(trim,minX,minY,bw,bh,dx,dy,dw,dh);c.restore();
 }
 function paintFoxFrame(canvas,frame){
  const pose=frame===6?'defeat':frame===7?'idle':frame===3?'attack':frame===4?'heal':frame===2?'slot':'idle';
