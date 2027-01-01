@@ -15,53 +15,27 @@ function begin(boss,forcedElite=false){mode='battle';if(hasAbility('regen'))hp=M
 function alive(){return enemies.filter(e=>e.hp>0)}
 const FOX_SPRITES={
  pre:{
-  idle:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[0,0,768,702]},
-  idleAlt:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[768,0,768,702]},
-  slot:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[0,702,768,702],flip:true},
-  attack:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[768,702,768,702]},
-  heal:{src:'/public/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[0,351,384,351]},
-  defeat:{src:'/public/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[384,351,384,351]}
+  idle:{src:'/public/fox/pre_idle.svg'},
+  idleAlt:{src:'/public/fox/pre_idle_alt.svg'},
+  slot:{src:'/public/fox/pre_slot.svg',flip:true},
+  attack:{src:'/public/fox/pre_attack.svg'},
+  heal:{src:'/public/fox/pre_heal.svg'},
+  defeat:{src:'/public/fox/pre_defeat.svg'}
  },
  evolved:{
-  idle:{src:'/public/file_0000000009009211ab41ac50ea93da4e.png',cell:[0,0,768,768]},
-  idleAlt:{src:'/public/file_0000000009009211ab41ac50ea93da4e.png',cell:[768,0,768,768]},
-  attack:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[0,0,656,599.5]},
-  slot:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[656,599.5,656,599.5],flip:true},
-  heal:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[0,599.5,656,599.5]},
-  defeat:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[656,0,656,599.5],flip:true}
+  idle:{src:'/public/fox/evo_idle.svg'},
+  idleAlt:{src:'/public/fox/evo_idle_alt.svg'},
+  attack:{src:'/public/fox/evo_attack.svg'},
+  slot:{src:'/public/fox/evo_slot.svg',flip:true},
+  heal:{src:'/public/fox/evo_heal.svg'},
+  defeat:{src:'/public/fox/evo_defeat.svg',flip:true}
  }
 };
 window.foxEvolved=window.foxEvolved||false;
 const foxImageCache={};
-const foxSpriteCache={};
 function foxImage(src){
- if(!foxImageCache[src]){const im=new Image();im.src=src;foxImageCache[src]=im;im.onload=()=>{foxSpriteCache.ready=false;document.querySelectorAll('#allySprite,#gameoverFox').forEach(el=>drawFoxPose(el,el.dataset.foxPose||'idle',el.dataset.foxAlt==='1'))}}
+ if(!foxImageCache[src]){const im=new Image();im.src=src;foxImageCache[src]=im;im.onload=()=>document.querySelectorAll('#allySprite,#gameoverFox').forEach(el=>drawFoxPose(el,el.dataset.foxPose||'idle',el.dataset.foxAlt==='1'))}
  return foxImageCache[src];
-}
-// 元シートからポーズ単位の独立キャンバスを一度だけ生成する。
-// 通常形態のシートに焼き込まれた白系背景は、外周とつながる領域だけ透明化する。
-function extractFoxSprite(img,spec){
- const [sx,sy,sw,sh]=spec.cell;
- const src=document.createElement('canvas');src.width=Math.ceil(sw);src.height=Math.ceil(sh);
- const sc=src.getContext('2d',{willReadFrequently:true});
- sc.drawImage(img,sx,sy,sw,sh,0,0,src.width,src.height);
- const frame=sc.getImageData(0,0,src.width,src.height),p=frame.data,w=src.width,h=src.height;
- if(img.src.includes('file_000000003be492099c50c7d304e395f1')||img.src.includes('file_00000000fa2891f8b47958660e7fbbeb')||img.src.includes('file_0000000009009211ab41ac50ea93da4e')){
-  const seen=new Uint8Array(w*h),stack=new Int32Array(w*h);let top=0;
-  const isBg=i=>{const r=p[i*4],g=p[i*4+1],b=p[i*4+2];return r>238&&g>238&&b>238&&Math.max(r,g,b)-Math.min(r,g,b)<20};
-  const add=i=>{if(!seen[i]&&isBg(i)){seen[i]=1;stack[top++]=i}};
-  for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}
-  for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}
-  while(top){const i=stack[--top];p[i*4+3]=0;const x=i%w,y=(i/w)|0;if(x)add(i-1);if(x<w-1)add(i+1);if(y)add(i-w);if(y<h-1)add(i+w)}
-  sc.putImageData(frame,0,0);
- }
- const cleaned=sc.getImageData(0,0,w,h).data;let minX=w,minY=h,maxX=-1,maxY=-1;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(cleaned[(y*w+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
- if(maxX<minX||maxY<minY)return src;
- const pad=4;minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
- const out=document.createElement('canvas');out.width=maxX-minX+1;out.height=maxY-minY+1;
- out.getContext('2d').drawImage(src,minX,minY,out.width,out.height,0,0,out.width,out.height);
- return out;
 }
 function drawFoxPose(canvas,pose='idle',alt=false){
  if(!canvas)return;
@@ -71,16 +45,14 @@ function drawFoxPose(canvas,pose='idle',alt=false){
  const spec=FOX_SPRITES[form][key],img=foxImage(spec.src);
  canvas.dataset.foxPose=pose;canvas.dataset.foxAlt=alt?'1':'0';
  if(!img.complete||!img.naturalWidth)return;
- const cacheKey=form+':'+key;
- let sprite=foxSpriteCache[cacheKey];
- if(!sprite){sprite=extractFoxSprite(img,spec);foxSpriteCache[cacheKey]=sprite}
  const c=canvas.getContext('2d');if(!c)return;
  c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- const targetH=canvas.height*.90,targetW=canvas.width*.94;
- const scale=Math.min(targetH/sprite.height,targetW/sprite.width);
- const dw=sprite.width*scale,dh=sprite.height*scale,dx=(canvas.width-dw)/2,dy=canvas.height-dh-canvas.height*.045;
+ const maxW=canvas.width*.96,maxH=canvas.height*.92;
+ let scale=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight);
+ const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+ const dx=(canvas.width-dw)/2,dy=canvas.height-dh-canvas.height*.035;
  c.save();if(spec.flip){c.translate(canvas.width,0);c.scale(-1,1)}
- c.drawImage(sprite,dx,dy,dw,dh);c.restore();
+ c.drawImage(img,dx,dy,dw,dh);c.restore();
 }
 function paintFoxFrame(canvas,frame){
  const pose=frame===6?'defeat':frame===7?'idle':frame===3?'attack':frame===4?'heal':frame===2?'slot':'idle';
