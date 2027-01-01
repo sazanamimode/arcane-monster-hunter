@@ -15,20 +15,20 @@ function begin(boss,forcedElite=false){mode='battle';if(hasAbility('regen'))hp=M
 function alive(){return enemies.filter(e=>e.hp>0)}
 const FOX_SPRITES={
  pre:{
-  idle:{src:'/public/fox/pre_idle.svg'},
-  idleAlt:{src:'/public/fox/pre_idle_alt.svg'},
-  slot:{src:'/public/fox/pre_slot.svg'},
-  attack:{src:'/public/fox/pre_attack.svg'},
-  heal:{src:'/public/fox/pre_heal.svg'},
-  defeat:{src:'/public/fox/pre_defeat.svg'}
+  idle:{src:'/public/pre_idle.png'},
+  idleAlt:{src:'/public/pre_idle_alt.png'},
+  slot:{src:'/public/pre_slot.png'},
+  attack:{src:'/public/pre_attack.png'},
+  heal:{src:'/public/pre_heal.png'},
+  defeat:{src:'/public/pre_defeat.png'}
  },
  evolved:{
-  idle:{src:'/public/fox/evo_idle.svg'},
-  idleAlt:{src:'/public/fox/evo_idle_alt.svg'},
-  attack:{src:'/public/fox/evo_attack.svg'},
-  slot:{src:'/public/fox/evo_slot.svg',flip:true},
-  heal:{src:'/public/fox/evo_heal.svg'},
-  defeat:{src:'/public/fox/evo_defeat.svg',flip:true}
+  idle:{src:'/public/evo_idle.png'},
+  idleAlt:{src:'/public/evo_idle_alt.png'},
+  attack:{src:'/public/evo_attack.png'},
+  slot:{src:'/public/evo_slot.png',flip:true},
+  heal:{src:'/public/evo_heal.png'},
+  defeat:{src:'/public/evo_defeat.png',flip:true}
  }
 };
 window.foxEvolved=window.foxEvolved||false;
