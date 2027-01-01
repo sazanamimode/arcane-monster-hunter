@@ -15,20 +15,20 @@ function begin(boss,forcedElite=false){mode='battle';if(hasAbility('regen'))hp=M
 function alive(){return enemies.filter(e=>e.hp>0)}
 const FOX_SPRITES={
  pre:{
-  idle:{src:'/file_000000003be492099c50c7d304e395f1.png',cell:[0,0,768,702]},
-  idleAlt:{src:'/file_000000003be492099c50c7d304e395f1.png',cell:[768,0,768,702]},
-  slot:{src:'/file_000000003be492099c50c7d304e395f1.png',cell:[0,702,768,702],flip:true},
-  attack:{src:'/file_000000003be492099c50c7d304e395f1.png',cell:[768,702,768,702]},
-  heal:{src:'/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[0,351,768,351]},
-  defeat:{src:'/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[768,351,768,351]}
+  idle:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[0,0,768,702]},
+  idleAlt:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[768,0,768,702]},
+  slot:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[0,702,768,702],flip:true},
+  attack:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[768,702,768,702]},
+  heal:{src:'/public/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[0,351,768,351]},
+  defeat:{src:'/public/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[768,351,768,351]}
  },
  evolved:{
-  idle:{src:'/file_0000000009009211ab41ac50ea93da4e.png',cell:[0,0,768,768]},
-  idleAlt:{src:'/file_0000000009009211ab41ac50ea93da4e.png',cell:[768,0,768,768]},
-  attack:{src:'/file_00000000f244920bb3e3190b013f969b.png',cell:[0,0,656,599.5]},
-  slot:{src:'/file_00000000f244920bb3e3190b013f969b.png',cell:[656,599.5,656,599.5],flip:true},
-  heal:{src:'/file_00000000f244920bb3e3190b013f969b.png',cell:[0,599.5,656,599.5]},
-  defeat:{src:'/file_00000000f244920bb3e3190b013f969b.png',cell:[656,0,656,599.5],flip:true}
+  idle:{src:'/public/file_0000000009009211ab41ac50ea93da4e.png',cell:[0,0,768,768]},
+  idleAlt:{src:'/public/file_0000000009009211ab41ac50ea93da4e.png',cell:[768,0,768,768]},
+  attack:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[0,0,656,599.5]},
+  slot:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[656,599.5,656,599.5],flip:true},
+  heal:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[0,599.5,656,599.5]},
+  defeat:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[656,0,656,599.5],flip:true}
  }
 };
 window.foxEvolved=window.foxEvolved||false;
