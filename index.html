@@ -15,24 +15,25 @@ function begin(boss,forcedElite=false){mode='battle';if(hasAbility('regen'))hp=M
 function alive(){return enemies.filter(e=>e.hp>0)}
 const FOX_SPRITES={
  pre:{
-  idle:{src:'/public/fox/pre_idle.svg'},
-  idleAlt:{src:'/public/fox/pre_idle_alt.svg'},
-  slot:{src:'/public/fox/pre_slot.svg',flip:true},
-  attack:{src:'/public/fox/pre_attack.svg'},
-  heal:{src:'/public/fox/pre_heal.svg'},
-  defeat:{src:'/public/fox/pre_defeat.svg'}
+  idle:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[0,0,768,702]},
+  idleAlt:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[768,0,768,702]},
+  slot:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[0,702,768,702]},
+  attack:{src:'/public/file_000000003be492099c50c7d304e395f1.png',cell:[768,702,768,702]},
+  heal:{src:'/public/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[0,351,768,351]},
+  defeat:{src:'/public/file_00000000fa2891f8b47958660e7fbbeb.png',cell:[768,351,768,351]}
  },
  evolved:{
-  idle:{src:'/public/fox/evo_idle.svg'},
-  idleAlt:{src:'/public/fox/evo_idle_alt.svg'},
-  attack:{src:'/public/fox/evo_attack.svg'},
-  slot:{src:'/public/fox/evo_slot.svg',flip:true},
-  heal:{src:'/public/fox/evo_heal.svg'},
-  defeat:{src:'/public/fox/evo_defeat.svg',flip:true}
+  idle:{src:'/public/file_0000000009009211ab41ac50ea93da4e.png',cell:[0,0,768,768]},
+  idleAlt:{src:'/public/file_0000000009009211ab41ac50ea93da4e.png',cell:[768,0,768,768]},
+  attack:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[0,0,656,599.5]},
+  slot:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[656,599.5,656,599.5],flip:true},
+  heal:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[0,599.5,656,599.5]},
+  defeat:{src:'/public/file_00000000f244920bb3e3190b013f969b.png',cell:[656,0,656,599.5],flip:true}
  }
 };
 window.foxEvolved=window.foxEvolved||false;
 const foxImageCache={};
+const foxSpriteCache={};
 function foxImage(src){
  if(!foxImageCache[src]){const im=new Image();im.src=src;foxImageCache[src]=im;im.onload=()=>document.querySelectorAll('#allySprite,#gameoverFox').forEach(el=>drawFoxPose(el,el.dataset.foxPose||'idle',el.dataset.foxAlt==='1'))}
  return foxImageCache[src];
@@ -45,14 +46,14 @@ function drawFoxPose(canvas,pose='idle',alt=false){
  const spec=FOX_SPRITES[form][key],img=foxImage(spec.src);
  canvas.dataset.foxPose=pose;canvas.dataset.foxAlt=alt?'1':'0';
  if(!img.complete||!img.naturalWidth)return;
+ const [sx,sy,sw,sh]=spec.cell;
+ const temp=document.createElement('canvas');temp.width=Math.ceil(sw);temp.height=Math.ceil(sh);
+ const tc=temp.getContext('2d');tc.drawImage(img,sx,sy,sw,sh,0,0,temp.width,temp.height);
  const c=canvas.getContext('2d');if(!c)return;
  c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- const maxW=canvas.width*.96,maxH=canvas.height*.92;
- let scale=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight);
- const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
- const dx=(canvas.width-dw)/2,dy=canvas.height-dh-canvas.height*.035;
- c.save();if(spec.flip){c.translate(canvas.width,0);c.scale(-1,1)}
- c.drawImage(img,dx,dy,dw,dh);c.restore();
+ const maxW=canvas.width*.96,maxH=canvas.height*.92,scale=Math.min(maxW/temp.width,maxH/temp.height);
+ const dw=temp.width*scale,dh=temp.height*scale,dx=(canvas.width-dw)/2,dy=canvas.height-dh-canvas.height*.035;
+ c.save();if(spec.flip){c.translate(canvas.width,0);c.scale(-1,1)}c.drawImage(temp,dx,dy,dw,dh);c.restore();
 }
 function paintFoxFrame(canvas,frame){
  const pose=frame===6?'defeat':frame===7?'idle':frame===3?'attack':frame===4?'heal':frame===2?'slot':'idle';
